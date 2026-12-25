@@ -1,0 +1,42 @@
+﻿# Secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Backups
+*.backup
+*.bak
+*_backup.py
+*.delivery-backup
+
+# Exclude local submission archive
+TwiggyGenie_Submission.zip
+
+# Exclude nested frontend Git repository
+frontend/.git/
+
+*.session-backup
+*page_backup.tsx
+
