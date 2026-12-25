@@ -954,7 +954,7 @@ export default function Home() {
         <div className="account-actions">
           {token ? (
             <>
-              <span className="logged-in">?è Connected</span>
+              <span className="logged-in">? Connected</span>
               <button className="btn btn-outline" onClick={logout}>
                 Logout
               </button>
@@ -1019,7 +1019,7 @@ export default function Home() {
       {message && (
         <div className="notification">
           <span>{message}</span>
-          <button onClick={() => setMessage("")}>◊</button>
+          <button onClick={() => setMessage("")}>x</button>
         </div>
       )}
 
@@ -1159,7 +1159,7 @@ export default function Home() {
                   <span>Price level: {restaurant.price_band}</span>
                 </div>
                 <h3>{restaurant.name}</h3>
-                <p>{restaurant.cuisine} ∑ {restaurant.city}</p>
+                <p>{restaurant.cuisine} | {restaurant.city}</p>
                 <p>{restaurant.description}</p>
                 <span className={restaurant.is_open ? "open-label" : "closed-label"}>
                   {restaurant.is_open ? "Open now" : "Currently closed"}
@@ -1215,9 +1215,9 @@ export default function Home() {
 </div>
                   <div className="dish-content">
                     <h3>{dish.name}</h3>
-                    <p>?{dish.price} ∑ {dish.veg_type}</p>
+                    <p>?{dish.price} | {dish.veg_type}</p>
                     <small>
-                      {dish.jain_friendly ? "Jain friendly ∑ " : ""}
+                      {dish.jain_friendly ? "Jain friendly | " : ""}
                       {dish.prep_minutes} min preparation
                     </small>
                     <button className="btn btn-primary full-width" onClick={() => addToCart(dish)}>
@@ -1243,9 +1243,9 @@ export default function Home() {
             <div className="chat-avatar">??</div>
             <div>
               <strong>Twiggy Genie</strong>
-              <small>AI Food Assistant ∑ Gemini</small>
+              <small>AI Food Assistant | Gemini</small>
             </div>
-            <span className="chat-status">?è Online</span>
+            <span className="chat-status">? Online</span>
           </div>
 
           <div className="chat-messages">
@@ -1313,7 +1313,7 @@ export default function Home() {
                     <button onClick={() => updateQuantity(item, item.quantity + 1)}>+</button>
                   </div>
                   <strong>?{item.subtotal}</strong>
-                  <button className="remove-btn" onClick={() => removeFromCart(item.item_id)}>◊</button>
+                  <button className="remove-btn" onClick={() => removeFromCart(item.item_id)}>x</button>
                 </div>
               ))}
 
@@ -1477,7 +1477,7 @@ export default function Home() {
               <p><strong>Status:</strong> {orderDetails.status}</p>
               <p><strong>Total:</strong> ?{orderDetails.total_amount}</p>
               {orderDetails.items?.map((item: any, index: number) => (
-                <p key={index}>{item.dish_name} ◊ {item.quantity}</p>
+                <p key={index}>{item.dish_name} x {item.quantity}</p>
               ))}
               <button className="btn btn-outline" onClick={cancelOrder}>
                 Request cancellation
@@ -1539,7 +1539,7 @@ export default function Home() {
       <footer className="footer">
         <div className="footer-brand">?? Twiggy Genie</div>
         <p>Your personal AI food companion.</p>
-        <small>Smart food. Happy mood. © 2026 Twiggy Genie</small>
+        <small>Smart food. Happy mood. (c) 2026 Twiggy Genie</small>
       </footer>
     </main>
   );
