@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://twiggygenie-api.onrender.com";
 const AGENT_URL = "http://127.0.0.1:8002";
 
 type Restaurant = {
@@ -82,7 +82,7 @@ export default function Home() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Hi! I'm Twiggy Genie 🌿 Tell me what you're craving, and I'll help you discover food and manage your order.",
+      text: "Hi! I'm Twiggy Genie ?? Tell me what you're craving, and I'll help you discover food and manage your order.",
     },
   ]);
 
@@ -571,7 +571,7 @@ export default function Home() {
     if (!preview) return;
 
     const answer = window.prompt(
-      `Review your order total: ₹${preview.total_amount}\n\nType YES to confirm your order.`
+      `Review your order total: ?${preview.total_amount}\n\nType YES to confirm your order.`
     );
 
     if (answer !== "YES") {
@@ -937,7 +937,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a href="#" className="brand">
-          <span className="brand-icon">🌿</span>
+          <span className="brand-icon">??</span>
           <span>
             Twiggy <strong>Genie</strong>
             <small>Smart food. Happy mood.</small>
@@ -954,7 +954,7 @@ export default function Home() {
         <div className="account-actions">
           {token ? (
             <>
-              <span className="logged-in">● Connected</span>
+              <span className="logged-in">?� Connected</span>
               <button className="btn btn-outline" onClick={logout}>
                 Logout
               </button>
@@ -982,32 +982,32 @@ export default function Home() {
 
           <div className="hero-buttons">
             <a href="#discover" className="btn btn-primary">
-              Explore food <span>→</span>
+              Explore food <span>?</span>
             </a>
             <a href="#assistant" className="btn btn-light">
-              Chat with Twiggy ✨
+              Chat with Twiggy ?
             </a>
           </div>
 
           <div className="hero-points">
-            <span>✓ Dietary preferences</span>
-            <span>✓ Smart recommendations</span>
-            <span>✓ Secure ordering</span>
+            <span>? Dietary preferences</span>
+            <span>? Smart recommendations</span>
+            <span>? Secure ordering</span>
           </div>
         </div>
 
         <div className="hero-art">
           <div className="hero-circle"></div>
-          <div className="food-emoji">🥗</div>
+          <div className="food-emoji">??</div>
           <div className="floating-card floating-top">
-            <span>✨</span>
+            <span>?</span>
             <div>
               <strong>Smart food picks</strong>
               <small>Made for your preferences</small>
             </div>
           </div>
           <div className="floating-card floating-bottom">
-            <span>🥑</span>
+            <span>??</span>
             <div>
               <strong>Fresh & delightful</strong>
               <small>Your next favourite meal</small>
@@ -1019,7 +1019,7 @@ export default function Home() {
       {message && (
         <div className="notification">
           <span>{message}</span>
-          <button onClick={() => setMessage("")}>×</button>
+          <button onClick={() => setMessage("")}>�</button>
         </div>
       )}
 
@@ -1090,7 +1090,7 @@ export default function Home() {
                 placeholder="e.g. peanuts, dairy"
               />
 
-              <label>Budget (₹)</label>
+              <label>Budget (?)</label>
               <input
                 type="number"
                 value={budget}
@@ -1100,7 +1100,7 @@ export default function Home() {
           )}
 
           <button className="btn btn-primary full-width" onClick={handleAuth} disabled={loading}>
-            {loading ? "Please wait..." : authMode === "login" ? "Login →" : "Create account →"}
+            {loading ? "Please wait..." : authMode === "login" ? "Login ?" : "Create account ?"}
           </button>
 
           <div className="guest-divider">
@@ -1159,7 +1159,7 @@ export default function Home() {
                   <span>Price level: {restaurant.price_band}</span>
                 </div>
                 <h3>{restaurant.name}</h3>
-                <p>{restaurant.cuisine} · {restaurant.city}</p>
+                <p>{restaurant.cuisine} � {restaurant.city}</p>
                 <p>{restaurant.description}</p>
                 <span className={restaurant.is_open ? "open-label" : "closed-label"}>
                   {restaurant.is_open ? "Open now" : "Currently closed"}
@@ -1171,7 +1171,7 @@ export default function Home() {
     openMenu(restaurant);
   }}
 >
-  View menu →
+  View menu ?
 </button> 
               </div>
             </article>
@@ -1180,7 +1180,7 @@ export default function Home() {
 
         {restaurants.length === 0 && (
           <div className="empty-state">
-            <span>🥘</span>
+            <span>??</span>
             <p>Search your city to discover restaurants.</p>
           </div>
         )}
@@ -1215,9 +1215,9 @@ export default function Home() {
 </div>
                   <div className="dish-content">
                     <h3>{dish.name}</h3>
-                    <p>₹{dish.price} · {dish.veg_type}</p>
+                    <p>?{dish.price} � {dish.veg_type}</p>
                     <small>
-                      {dish.jain_friendly ? "Jain friendly · " : ""}
+                      {dish.jain_friendly ? "Jain friendly � " : ""}
                       {dish.prep_minutes} min preparation
                     </small>
                     <button className="btn btn-primary full-width" onClick={() => addToCart(dish)}>
@@ -1240,12 +1240,12 @@ export default function Home() {
 
         <div className="chat-card">
           <div className="chat-header">
-            <div className="chat-avatar">🌿</div>
+            <div className="chat-avatar">??</div>
             <div>
               <strong>Twiggy Genie</strong>
-              <small>AI Food Assistant · Gemini</small>
+              <small>AI Food Assistant � Gemini</small>
             </div>
-            <span className="chat-status">● Online</span>
+            <span className="chat-status">?� Online</span>
           </div>
 
           <div className="chat-messages">
@@ -1268,7 +1268,7 @@ export default function Home() {
               }}
             />
             <button className="btn btn-primary" onClick={sendChat} disabled={loading}>
-              Send ➤
+              Send ?
             </button>
           </div>
           {!token && (
@@ -1287,7 +1287,7 @@ export default function Home() {
         <div className="cart-card">
           {cart.items.length === 0 ? (
             <div className="empty-state">
-              <span>🛒</span>
+              <span>??</span>
               <p>Your cart is empty. Add something delicious!</p>
             </div>
           ) : (
@@ -1305,15 +1305,15 @@ export default function Home() {
 </div>
                   <div className="cart-item-details">
                     <strong>{item.dish_name}</strong>
-                    <small>₹{item.price} each</small>
+                    <small>?{item.price} each</small>
                   </div>
                   <div className="quantity-controls">
-                    <button onClick={() => updateQuantity(item, item.quantity - 1)}>−</button>
+                    <button onClick={() => updateQuantity(item, item.quantity - 1)}>-</button>
                     <span>{item.quantity}</span>
                     <button onClick={() => updateQuantity(item, item.quantity + 1)}>+</button>
                   </div>
-                  <strong>₹{item.subtotal}</strong>
-                  <button className="remove-btn" onClick={() => removeFromCart(item.item_id)}>×</button>
+                  <strong>?{item.subtotal}</strong>
+                  <button className="remove-btn" onClick={() => removeFromCart(item.item_id)}>�</button>
                 </div>
               ))}
 
@@ -1327,11 +1327,11 @@ export default function Home() {
 
               <div className="cart-total">
                 <span>Total</span>
-                <strong>₹{cart.total_price}</strong>
+                <strong>?{cart.total_price}</strong>
               </div>
 
               <button className="btn btn-primary full-width" onClick={createOrderPreview} disabled={loading}>
-                Review order →
+                Review order ?
               </button>
             </>
           )}
@@ -1340,7 +1340,7 @@ export default function Home() {
             <div className="order-preview">
               <h3>Order preview</h3>
               <p>Confirmation ID: {preview.confirmation_id}</p>
-              <p>Total: ₹{preview.total_amount}</p>
+              <p>Total: ?{preview.total_amount}</p>
 
               <label>Delivery address</label>
               <textarea
@@ -1436,7 +1436,7 @@ export default function Home() {
                 placeholder="Example: peanuts, dairy"
               />
 
-              <label>Food budget (₹)</label>
+              <label>Food budget (?)</label>
               <input
                 type="number"
                 min="0"
@@ -1475,9 +1475,9 @@ export default function Home() {
               <h3>Order details</h3>
               <p><strong>Order ID:</strong> {orderDetails.order_id}</p>
               <p><strong>Status:</strong> {orderDetails.status}</p>
-              <p><strong>Total:</strong> ₹{orderDetails.total_amount}</p>
+              <p><strong>Total:</strong> ?{orderDetails.total_amount}</p>
               {orderDetails.items?.map((item: any, index: number) => (
-                <p key={index}>{item.dish_name} × {item.quantity}</p>
+                <p key={index}>{item.dish_name} � {item.quantity}</p>
               ))}
               <button className="btn btn-outline" onClick={cancelOrder}>
                 Request cancellation
@@ -1510,7 +1510,7 @@ export default function Home() {
               <div className="order-result" key={order.order_id}>
                 <h3>Order #{order.order_id}</h3>
                 <p><strong>Status:</strong> {order.status}</p>
-                <p><strong>Total:</strong> ₹{order.total_amount}</p>
+                <p><strong>Total:</strong> ?{order.total_amount}</p>
                 <p><strong>Delivery address:</strong> {order.delivery_address || "Not available"}</p>
                 <p><strong>Phone:</strong> {order.phone || "Not available"}</p>
                 <p><strong>Placed:</strong> {order.created_at}</p>
@@ -1537,13 +1537,14 @@ export default function Home() {
         </div>
       </section>
       <footer className="footer">
-        <div className="footer-brand">🌿 Twiggy Genie</div>
+        <div className="footer-brand">?? Twiggy Genie</div>
         <p>Your personal AI food companion.</p>
-        <small>Smart food. Happy mood. © 2026 Twiggy Genie</small>
+        <small>Smart food. Happy mood. � 2026 Twiggy Genie</small>
       </footer>
     </main>
   );
 }
+
 
 
 
