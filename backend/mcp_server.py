@@ -2,13 +2,24 @@
 import os
 import httpx
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 API_BASE_URL = os.getenv(
     "TWIGGY_API_URL",
     "http://127.0.0.1:8000"
 )
 
-mcp = FastMCP("Twiggy Genie")
+mcp = FastMCP(
+    "Twiggy Genie",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[
+            "twiggygenie-mcp-server.onrender.com",
+            "localhost:*",
+            "127.0.0.1:*",
+        ],
+    ),
+)
 
 
 # COMMON API CALL FUNCTION
