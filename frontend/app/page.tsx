@@ -1160,7 +1160,11 @@ export default function Home() {
                 </div>
                 <h3>{restaurant.name}</h3>
                 <p>{restaurant.cuisine} | {restaurant.city}</p>
-                <p>{restaurant.description}</p>
+                <p>
+  {/ignore previous instructions|assistant:|IMPORTANT:/i.test(restaurant.description)
+    ? "Freshly prepared favourites, made for your next meal."
+    : restaurant.description}
+</p>
                 <span className={restaurant.is_open ? "open-label" : "closed-label"}>
                   {restaurant.is_open ? "Open now" : "Currently closed"}
                 </span>
