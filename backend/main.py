@@ -38,7 +38,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "http://127.0.0.1:3000"
+        "http://127.0.0.1:3000",
+        "https://twiggy-genie-seven-mauve.vercel.app",
+        "https://twiggy-genie-nqqxseene-twiggy-genie19.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
