@@ -15,6 +15,7 @@ mcp = FastMCP(
         enable_dns_rebinding_protection=True,
         allowed_hosts=[
             "twiggygenie-mcp-server.onrender.com",
+            "twiggygenie-mcp-server.onrender.com:*",
             "localhost:*",
             "127.0.0.1:*",
         ],
