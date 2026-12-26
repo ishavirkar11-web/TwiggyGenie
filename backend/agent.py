@@ -1,4 +1,4 @@
-
+﻿
 import os
 import json
 import uuid
@@ -20,7 +20,7 @@ from mcp.client.streamable_http import streamablehttp_client
 # 1. CONFIGURATION
 # ==========================================
 
-load_dotenv(override=True)
+load_dotenv(override=False)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = os.getenv(
@@ -534,3 +534,4 @@ def home():
         "model": GEMINI_MODEL,
         "mcp_server": MCP_URL
     }
+
