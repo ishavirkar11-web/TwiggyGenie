@@ -82,7 +82,7 @@ export default function Home() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Hi! I'm Twiggy Genie ?? Tell me what you're craving, and I'll help you discover food and manage your order.",
+      text: "Hi! I'm Twiggy Genie ? Tell me what you're craving, and I'll help you discover food and manage your order.",
     },
   ]);
 
@@ -1537,7 +1537,7 @@ export default function Home() {
         </div>
       </section>
       <footer className="footer">
-        <div className="footer-brand">?? Twiggy Genie</div>
+        <div className="footer-brand">? Twiggy Genie</div>
         <p>Your personal AI food companion.</p>
         <small>Smart food. Happy mood. (c) 2026 Twiggy Genie</small>
       </footer>
