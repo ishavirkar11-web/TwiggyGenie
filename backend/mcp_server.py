@@ -12,7 +12,7 @@ API_BASE_URL = os.getenv(
 mcp = FastMCP(
     "Twiggy Genie",
     transport_security=TransportSecuritySettings(
-        enable_dns_rebinding_protection=True,
+        enable_dns_rebinding_protection=False,
         allowed_hosts=[
             "twiggygenie-mcp-server.onrender.com",
             "twiggygenie-mcp-server.onrender.com:*",
