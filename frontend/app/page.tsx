@@ -937,7 +937,7 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a href="#" className="brand">
-          <span className="brand-icon">??</span>
+          <span className="brand-icon">&#129497;</span>
           <span>
             Twiggy <strong>Genie</strong>
             <small>Smart food. Happy mood.</small>
@@ -982,10 +982,10 @@ export default function Home() {
 
           <div className="hero-buttons">
             <a href="#discover" className="btn btn-primary">
-              Explore food <span>?</span>
+              Explore food <span>&#8594;</span>
             </a>
             <a href="#assistant" className="btn btn-light">
-              Chat with Twiggy ?
+              Chat with Twiggy &#10024;
             </a>
           </div>
 
@@ -998,16 +998,16 @@ export default function Home() {
 
         <div className="hero-art">
           <div className="hero-circle"></div>
-          <div className="food-emoji">??</div>
+          <div className="food-emoji">&#127836;</div>
           <div className="floating-card floating-top">
-            <span>?</span>
+            <span>&#10024;</span>
             <div>
               <strong>Smart food picks</strong>
               <small>Made for your preferences</small>
             </div>
           </div>
           <div className="floating-card floating-bottom">
-            <span>??</span>
+            <span>&#129367;</span>
             <div>
               <strong>Fresh & delightful</strong>
               <small>Your next favourite meal</small>
@@ -1180,7 +1180,7 @@ export default function Home() {
 
         {restaurants.length === 0 && (
           <div className="empty-state">
-            <span>??</span>
+            <span>&#129367;</span>
             <p>Search your city to discover restaurants.</p>
           </div>
         )}
@@ -1240,7 +1240,7 @@ export default function Home() {
 
         <div className="chat-card">
           <div className="chat-header">
-            <div className="chat-avatar">??</div>
+            <div className="chat-avatar">&#129497;</div>
             <div>
               <strong>Twiggy Genie</strong>
               <small>AI Food Assistant | Gemini</small>
@@ -1268,7 +1268,7 @@ export default function Home() {
               }}
             />
             <button className="btn btn-primary" onClick={sendChat} disabled={loading}>
-              Send ?
+              Send &#8593;
             </button>
           </div>
           {!token && (
@@ -1287,7 +1287,7 @@ export default function Home() {
         <div className="cart-card">
           {cart.items.length === 0 ? (
             <div className="empty-state">
-              <span>??</span>
+              <span>&#129367;</span>
               <p>Your cart is empty. Add something delicious!</p>
             </div>
           ) : (
