@@ -396,7 +396,7 @@ async def chat(request: ChatRequest):
                         f"Gemini request using model: {GEMINI_MODEL}"
                     )
 
-                    response = client.models.generate_content(
+                    response = await client.aio.models.generate_content(
                         model=GEMINI_MODEL,
                         contents=contents,
                         config=types.GenerateContentConfig(
@@ -467,7 +467,7 @@ async def chat(request: ChatRequest):
                         # Return tool response to Gemini
                         contents.append(
                             types.Content(
-                                role="user",
+                                role="tool",
                                 parts=[
                                     types.Part.from_function_response(
                                         name=tool_name,
