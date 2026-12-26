@@ -82,7 +82,7 @@ export default function Home() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Hi! I'm Twiggy Genie ? Tell me what you're craving, and I'll help you discover food and manage your order.",
+      text: "Hi! I'm Twiggy Genie \u2728 Tell me what you're craving, and I'll help you discover food and manage your order.",
     },
   ]);
 
@@ -571,7 +571,7 @@ export default function Home() {
     if (!preview) return;
 
     const answer = window.prompt(
-      `Review your order total: ?${preview.total_amount}\n\nType YES to confirm your order.`
+      `Review your order total: \u20B9${preview.total_amount}\n\nType YES to confirm your order.`
     );
 
     if (answer !== "YES") {
@@ -954,7 +954,7 @@ export default function Home() {
         <div className="account-actions">
           {token ? (
             <>
-              <span className="logged-in">? Connected</span>
+              <span className="logged-in">&#10003; Connected</span>
               <button className="btn btn-outline" onClick={logout}>
                 Logout
               </button>
@@ -990,9 +990,9 @@ export default function Home() {
           </div>
 
           <div className="hero-points">
-            <span>? Dietary preferences</span>
-            <span>? Smart recommendations</span>
-            <span>? Secure ordering</span>
+            <span>&#10003; Dietary preferences</span>
+            <span>&#10003; Smart recommendations</span>
+            <span>&#10003; Secure ordering</span>
           </div>
         </div>
 
@@ -1090,7 +1090,7 @@ export default function Home() {
                 placeholder="e.g. peanuts, dairy"
               />
 
-              <label>Budget (?)</label>
+              <label>Budget (&#8377;)</label>
               <input
                 type="number"
                 value={budget}
@@ -1100,7 +1100,7 @@ export default function Home() {
           )}
 
           <button className="btn btn-primary full-width" onClick={handleAuth} disabled={loading}>
-            {loading ? "Please wait..." : authMode === "login" ? "Login ?" : "Create account ?"}
+            {loading ? "Please wait..." : authMode === "login" ? "Login" : "Create account"}
           </button>
 
           <div className="guest-divider">
@@ -1171,7 +1171,7 @@ export default function Home() {
     openMenu(restaurant);
   }}
 >
-  View menu ?
+  View menu &#8594;
 </button> 
               </div>
             </article>
@@ -1215,7 +1215,7 @@ export default function Home() {
 </div>
                   <div className="dish-content">
                     <h3>{dish.name}</h3>
-                    <p>?{dish.price} | {dish.veg_type}</p>
+                    <p>&#8377;{dish.price} | {dish.veg_type}</p>
                     <small>
                       {dish.jain_friendly ? "Jain friendly | " : ""}
                       {dish.prep_minutes} min preparation
@@ -1245,7 +1245,7 @@ export default function Home() {
               <strong>Twiggy Genie</strong>
               <small>AI Food Assistant | Gemini</small>
             </div>
-            <span className="chat-status">? Online</span>
+            <span className="chat-status">&#9679; Online</span>
           </div>
 
           <div className="chat-messages">
@@ -1537,7 +1537,7 @@ export default function Home() {
         </div>
       </section>
       <footer className="footer">
-        <div className="footer-brand">? Twiggy Genie</div>
+        <div className="footer-brand">&#10024; Twiggy Genie</div>
         <p>Your personal AI food companion.</p>
         <small>Smart food. Happy mood. (c) 2026 Twiggy Genie</small>
       </footer>
