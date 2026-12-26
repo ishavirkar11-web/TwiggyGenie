@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const API_URL = "https://twiggygenie-api.onrender.com";
-const AGENT_URL = "http://127.0.0.1:8002";
+const AGENT_URL = "https://twiggygenie-genie-ai.onrender.com";
 
 type Restaurant = {
   id: string;
