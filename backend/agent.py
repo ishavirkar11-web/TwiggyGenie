@@ -28,7 +28,7 @@ GEMINI_MODEL = os.getenv(
     "gemini-3.5-flash-lite"
 )
 
-MCP_URL = "http://127.0.0.1:8001/mcp"
+MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8001/mcp")
 
 if not GEMINI_API_KEY:
     raise ValueError(
@@ -44,7 +44,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "http://127.0.0.1:3000"
+        "http://127.0.0.1:3000",
+        "https://twiggy-genie-seven-mauve.vercel.app",
+        "https://twiggy-genie-nqqxseene-twiggy-genie19.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
