@@ -495,8 +495,9 @@ async def chat(request: ChatRequest):
 
     except Exception as error:
         print("\\n========== TWIGGY GENIE ERROR ==========")
+        print("ACTUAL ERROR:", repr(error), flush=True)
         traceback.print_exc()
-        print("========================================\\n")
+        print("========================================\\n", flush=True)
 
         error_text = repr(error).lower()
 
