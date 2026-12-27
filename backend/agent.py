@@ -9,8 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from google import genai
-from google.genai import types
+from groq import AsyncGroq
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -22,20 +21,20 @@ from mcp.client.streamable_http import streamablehttp_client
 
 load_dotenv(override=False)
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GEMINI_MODEL = os.getenv(
-    "GEMINI_MODEL",
-    "gemini-3.5-flash-lite"
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv(
+    "GROQ_MODEL",
+    "openai/gpt-oss-20b"
 )
 
 MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8001/mcp")
 
-if not GEMINI_API_KEY:
+if not GROQ_API_KEY:
     raise ValueError(
-        "GEMINI_API_KEY is missing. Check your backend .env file."
+        "GROQ_API_KEY is missing. Check the Agent environment."
     )
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = AsyncGroq(api_key=GROQ_API_KEY)
 
 app = FastAPI(title="Twiggy Genie AI Agent")
 
@@ -209,49 +208,72 @@ def convert_tool_result(result):
     return output
 
 
+def compact_tool_result(tool_name, result):
+    """Reduce large search/menu results while preserving important fields."""
+
+    if tool_name not in {"search_restaurants", "get_menu"}:
+        return result
+
+    limit = 6 if tool_name == "search_restaurants" else 15
+
+    def compact_items(items):
+        compacted = []
+
+        for item in items[:limit]:
+            if isinstance(item, dict):
+                item = dict(item)
+
+                if isinstance(item.get("description"), str):
+                    item["description"] = item["description"][:160]
+
+            compacted.append(item)
+
+        return compacted
+
+    if isinstance(result, list):
+        return compact_items(result)
+
+    if isinstance(result, dict):
+        result = dict(result)
+
+        for key in ("data", "restaurants", "menu", "dishes"):
+            if isinstance(result.get(key), list):
+                result[key] = compact_items(result[key])
+                break
+
+    return result
+
+
 # ==========================================
 # 6. CREATE GEMINI TOOL DECLARATIONS
 # ==========================================
 
 def create_gemini_tools(mcp_tools):
-
     declarations = []
 
     for tool in mcp_tools:
-
-        schema = json.loads(
-            json.dumps(tool.inputSchema)
-        )
-
+        schema = json.loads(json.dumps(tool.inputSchema))
         properties = schema.get("properties", {})
-
-        # Access token is added internally
         properties.pop("access_token", None)
 
         required = schema.get("required", [])
-
         schema["required"] = [
-            field
-            for field in required
+            field for field in required
             if field != "access_token"
         ]
 
-        declarations.append(
-            types.FunctionDeclaration(
-                name=tool.name,
-                description=tool.description or tool.name,
-                parameters_json_schema=schema
-            )
-        )
+        declarations.append({
+            "type": "function",
+            "function": {
+                "name": tool.name,
+                "description": (tool.description or tool.name)[:180],
+                "parameters": schema
+            }
+        })
 
-    return [
-        types.Tool(
-            function_declarations=declarations
-        )
-    ]
+    return declarations
 
 
-# ==========================================
 # 7. EXECUTE MCP TOOL
 # ==========================================
 
@@ -296,11 +318,12 @@ async def execute_mcp_tool(
             arguments=arguments
         )
 
-        return convert_tool_result(result)
+        return compact_tool_result(tool_name, convert_tool_result(result))
 
     except Exception as error:
 
         print("\nMCP TOOL ERROR:")
+        print("ACTUAL GROQ/MCP ERROR:", repr(error))
         traceback.print_exc()
 
         return {
@@ -319,17 +342,14 @@ async def chat(request: ChatRequest):
     message = request.message.strip()
 
     if not message:
-
         raise HTTPException(
             status_code=400,
             detail="Message cannot be empty."
         )
 
-    # Create or reuse chat session
     session_id = request.session_id or str(uuid.uuid4())
 
     if session_id not in sessions:
-
         sessions[session_id] = {
             "contents": [],
             "access_token": request.access_token
@@ -337,107 +357,94 @@ async def chat(request: ChatRequest):
 
     current_session = sessions[session_id]
 
-    # Prevent account switching inside an existing session
     if (
         current_session["access_token"]
         and request.access_token
         and current_session["access_token"] != request.access_token
     ):
-
         raise HTTPException(
             status_code=403,
             detail="This session belongs to another logged-in user."
         )
 
     if request.access_token:
-
         current_session["access_token"] = request.access_token
 
     access_token = current_session["access_token"]
 
-    contents = current_session["contents"]
+    # Saved history contains only normal user/assistant messages.
+    # MCP tool-call messages are kept only during the current request.
+    history = current_session["contents"][-8:]
+    contents = list(history)
 
-    contents.append(
-        types.Content(
-            role="user",
-            parts=[
-                types.Part.from_text(text=message)
-            ]
-        )
-    )
+    contents.append({
+        "role": "user",
+        "content": message
+    })
 
     try:
-
-        # Connect to MCP server
         async with streamablehttp_client(MCP_URL) as (
-            read_stream,
-            write_stream,
-            _
+            read_stream, write_stream, _
         ):
-
             async with ClientSession(
-                read_stream,
-                write_stream
+                read_stream, write_stream
             ) as mcp_session:
 
                 await mcp_session.initialize()
-
-                # Get MCP tools
                 available_tools = await mcp_session.list_tools()
 
-                gemini_tools = create_gemini_tools(
+                groq_tools = create_gemini_tools(
                     available_tools.tools
                 )
 
-                # Gemini function calling loop
-                for attempt in range(8):
-
+                for attempt in range(5):
                     print(
-                        f"Gemini request using model: {GEMINI_MODEL}"
+                        f"Groq request using model: {GROQ_MODEL}"
                     )
 
-                    response = await client.aio.models.generate_content(
-                        model=GEMINI_MODEL,
-                        contents=contents,
-                        config=types.GenerateContentConfig(
-                            system_instruction=SYSTEM_INSTRUCTION,
-                            tools=gemini_tools,
-                            temperature=0.2
-                        )
+                    response = await client.chat.completions.create(
+                        model=GROQ_MODEL,
+                        messages=[
+                            {
+                                "role": "system",
+                                "content": SYSTEM_INSTRUCTION
+                            }
+                        ] + contents,
+                        tools=groq_tools,
+                        tool_choice="auto",
+                        temperature=0.2
                     )
 
-                    if not response.candidates:
-
+                    if not response.choices:
                         raise HTTPException(
                             status_code=502,
-                            detail="Gemini returned no response."
+                            detail="Groq returned no response."
                         )
 
-                    model_content = response.candidates[0].content
+                    model_message = response.choices[0].message
 
-                    if not model_content:
-
+                    if not model_message:
                         raise HTTPException(
                             status_code=502,
-                            detail="Gemini returned empty content."
+                            detail="Groq returned empty content."
                         )
 
-                    function_calls = [
-                        part.function_call
-                        for part in model_content.parts
-                        if part.function_call
-                    ]
+                    contents.append(
+                        model_message.model_dump(exclude_none=True)
+                    )
 
-                    # Normal text response
+                    function_calls = model_message.tool_calls or []
+
                     if not function_calls:
+                        answer = model_message.content or ""
 
-                        answer = "\n".join(
-                            part.text
-                            for part in model_content.parts
-                            if part.text
-                        )
+                        saved_history = current_session["contents"]
+                        saved_history.extend([
+                            {"role": "user", "content": message},
+                            {"role": "assistant", "content": answer}
+                        ])
 
-                        contents.append(model_content)
+                        current_session["contents"] = saved_history[-8:]
 
                         return {
                             "success": True,
@@ -445,17 +452,15 @@ async def chat(request: ChatRequest):
                             "response": answer
                         }
 
-                    # Save function call
-                    contents.append(model_content)
-
-                    # Execute MCP tools
                     for function_call in function_calls:
+                        tool_name = function_call.function.name
 
-                        tool_name = function_call.name
-
-                        arguments = dict(
-                            function_call.args or {}
-                        )
+                        try:
+                            arguments = json.loads(
+                                function_call.function.arguments or "{}"
+                            )
+                        except (ValueError, TypeError):
+                            arguments = {}
 
                         result = await execute_mcp_tool(
                             mcp_session,
@@ -464,20 +469,16 @@ async def chat(request: ChatRequest):
                             access_token
                         )
 
-                        # Return tool response to Gemini
-                        contents.append(
-                            types.Content(
-                                role="tool",
-                                parts=[
-                                    types.Part.from_function_response(
-                                        name=tool_name,
-                                        response={
-                                            "result": result
-                                        }
-                                    )
-                                ]
+                        contents.append({
+                            "role": "tool",
+                            "tool_call_id": function_call.id,
+                            "name": tool_name,
+                            "content": json.dumps(
+                                result,
+                                ensure_ascii=False,
+                                default=str
                             )
-                        )
+                        })
 
                 raise HTTPException(
                     status_code=500,
@@ -485,24 +486,19 @@ async def chat(request: ChatRequest):
                 )
 
     except HTTPException:
-
         raise
 
     except Exception as error:
-
-        print("\n========== TWIGGY GENIE ERROR ==========")
+        print("\\n========== TWIGGY GENIE ERROR ==========")
         traceback.print_exc()
-        print("========================================\n")
+        print("========================================\\n")
 
         error_text = repr(error).lower()
 
-        # Friendly handling for temporary Gemini service outages
         if any(term in error_text for term in [
-            "503",
-            "unavailable",
-            "high demand",
-            "resource_exhausted",
-            "429"
+            "503", "unavailable", "high demand",
+            "resource_exhausted", "429", "rate_limit",
+            "413", "tokens per minute", "request too large"
         ]):
             raise HTTPException(
                 status_code=503,
@@ -512,7 +508,6 @@ async def chat(request: ChatRequest):
                 )
             )
 
-        # Do not expose internal exception details to users
         raise HTTPException(
             status_code=500,
             detail=(
@@ -522,7 +517,6 @@ async def chat(request: ChatRequest):
         )
 
 
-# ==========================================
 # 9. HEALTH CHECK
 # ==========================================
 
@@ -531,7 +525,7 @@ def home():
 
     return {
         "message": "Twiggy Genie AI Agent is running!",
-        "model": GEMINI_MODEL,
+        "model": GROQ_MODEL,
         "mcp_server": MCP_URL
     }
 
