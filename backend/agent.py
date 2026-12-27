@@ -214,7 +214,7 @@ def compact_tool_result(tool_name, result):
     if tool_name not in {"search_restaurants", "get_menu"}:
         return result
 
-    limit = 6 if tool_name == "search_restaurants" else 15
+    limit = 4 if tool_name == "search_restaurants" else 8
 
     def compact_items(items):
         compacted = []
@@ -397,7 +397,7 @@ async def chat(request: ChatRequest):
                     available_tools.tools
                 )
 
-                for attempt in range(5):
+                for attempt in range(3):
                     print(
                         f"Groq request using model: {GROQ_MODEL}"
                     )
@@ -462,12 +462,17 @@ async def chat(request: ChatRequest):
                         except (ValueError, TypeError):
                             arguments = {}
 
+                        print(f"TOOL CALL: {tool_name}")
+                        print(f"TOOL ARGUMENTS: {arguments}")
+
                         result = await execute_mcp_tool(
                             mcp_session,
                             tool_name,
                             arguments,
                             access_token
                         )
+
+                        print(f"TOOL RESULT: {tool_name} | {str(result)[:500]}")
 
                         contents.append({
                             "role": "tool",
