@@ -397,7 +397,7 @@ async def chat(request: ChatRequest):
                     available_tools.tools
                 )
 
-                for attempt in range(3):
+                for attempt in range(4):
                     print(
                         f"Groq request using model: {GROQ_MODEL}"
                     )
@@ -411,7 +411,7 @@ async def chat(request: ChatRequest):
                             }
                         ] + contents,
                         tools=groq_tools,
-                        tool_choice="auto",
+                        tool_choice="none" if attempt == 3 else "auto",
                         temperature=0.2
                     )
 
