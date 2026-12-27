@@ -490,7 +490,13 @@ async def chat(request: ChatRequest):
                     detail="Maximum tool-call limit reached."
                 )
 
-    except HTTPException:
+    except HTTPException as error:
+        print(
+            "HTTP EXCEPTION:",
+            error.status_code,
+            repr(error.detail),
+            flush=True
+        )
         raise
 
     except Exception as error:
